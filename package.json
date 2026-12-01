@@ -2,12 +2,14 @@
   "name": "portofolio_2411533012",
   "version": "0.1.0",
   "private": true,
- "scripts": {
-  "dev": "next dev",
-  "build": "next build",
-  "start": "next start",
-  "lint": "eslint"
-},
+  "scripts": {
+    "dev": "node scripts/build-css.mjs --watch",
+    "css": "node scripts/build-css.mjs",
+    "prebuild": "node scripts/build-css.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
   "dependencies": {
     "@radix-ui/react-separator": "^1.2.0",
     "@supabase/supabase-js": "^2.118.0",
@@ -35,4 +37,4 @@
     "eslint-config-next": "^15.5.0",
     "typescript": "^5"
   }
-} 
+}

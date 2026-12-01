@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 // @ts-ignore Next.js handles global stylesheet imports at build time.
-import "./globals.css";
+import "./tailwind.generated.css";
 import { SpotifyFooter } from "@/components/ui/spotify-footer";
 
 const inter = Inter({ subsets: ["latin"] });
