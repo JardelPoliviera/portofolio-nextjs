@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { notFound } from 'next/navigation';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import Link from 'next/link';
+import { LaprakText, LaprakTable } from '@/components/ui/laprak-blocks';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -83,9 +84,7 @@ export default async function LaprakDetail({ params }: { params: Promise<{ slug:
                 return (
                   <div key={idx} className="p-6 md:p-8 rounded-3xl backdrop-blur-lg shadow-md transition-colors duration-500 relative"
                        style={{ backgroundColor: 'var(--l-glass)', border: '1px solid var(--l-border)' }}>
-                    <p className="leading-relaxed text-justify whitespace-pre-wrap font-medium">
-                      {cell.content}
-                    </p>
+                    <LaprakText content={cell.content} />
                   </div>
                 );
               }
@@ -121,6 +120,15 @@ export default async function LaprakDetail({ params }: { params: Promise<{ slug:
                       className="max-w-full rounded-2xl shadow-sm"
                       style={{ border: '1px solid var(--l-border)' }} 
                     />
+                  </div>
+                );
+              }
+
+              if (cell.type === 'table') {
+                return (
+                  <div key={idx} className="p-4 md:p-6 rounded-3xl backdrop-blur-lg shadow-md transition-colors duration-500 relative"
+                       style={{ backgroundColor: 'var(--l-glass)', border: '1px solid var(--l-border)' }}>
+                    <LaprakTable rows={cell.rows || []} header={cell.header !== false} caption={cell.caption} />
                   </div>
                 );
               }

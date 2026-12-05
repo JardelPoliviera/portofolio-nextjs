@@ -1,15 +1,153 @@
 "use client";
 
-import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { LaprakText } from '@/components/ui/laprak-blocks';
+import { handleListEnter, toggleList, renumberAll, parsePastedTable, NUMBERED_RE, BULLET_RE } from '@/lib/laprak-list';
 
 interface Cell {
   id: number;
-  type: 'text' | 'code' | 'image';
+  type: 'text' | 'code' | 'image' | 'table';
   content: string;
   language?: string;
+  // Khusus tabel
+  rows?: string[][];
+  header?: boolean;
+  caption?: string;
+}
+
+const HAS_LIST_RE = /^\s*(\d+[.)]|[-*•])\s+/m;
+
+// Editor tabel: isi sel seperti spreadsheet, tambah/hapus baris & kolom,
+// dan tempel langsung dari Excel / Google Sheets / Word.
+function TableEditor({ cell, onChange }: { cell: Cell; onChange: (patch: Partial<Cell>) => void }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const raw = cell.rows && cell.rows.length ? cell.rows : [['', ''], ['', '']];
+  const cols = Math.max(1, ...raw.map((r) => r.length));
+  const rows = raw.map((r) => [...r, ...Array(cols - r.length).fill('')]);
+  const header = cell.header !== false;
+
+  const setRows = (next: string[][]) => onChange({ rows: next });
+  const focusCell = (r: number, c: number) =>
+    requestAnimationFrame(() => {
+      wrapRef.current?.querySelector<HTMLInputElement>(`input[data-r="${r}"][data-c="${c}"]`)?.focus();
+    });
+
+  const setValue = (ri: number, ci: number, v: string) =>
+    setRows(rows.map((r, i) => (i === ri ? r.map((c, j) => (j === ci ? v : c)) : r)));
+  const addRow = (at = rows.length) => setRows([...rows.slice(0, at), Array(cols).fill(''), ...rows.slice(at)]);
+  const addCol = () => setRows(rows.map((r) => [...r, '']));
+  const delRow = (ri: number) => rows.length > 1 && setRows(rows.filter((_, i) => i !== ri));
+  const delCol = (ci: number) => cols > 1 && setRows(rows.map((r) => r.filter((_, j) => j !== ci)));
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>, ri: number, ci: number) => {
+    const text = e.clipboardData.getData('text/plain');
+    if (!text.includes('\t') && !text.includes('\n')) return; // tempel biasa
+    e.preventDefault();
+    const data = parsePastedTable(text);
+    const totalRows = Math.max(rows.length, ri + data.length);
+    const totalCols = Math.max(cols, ci + Math.max(...data.map((r) => r.length)));
+    const next = Array.from({ length: totalRows }, (_, i) =>
+      Array.from({ length: totalCols }, (_, j) => rows[i]?.[j] ?? ''),
+    );
+    data.forEach((r, i) => r.forEach((v, j) => (next[ri + i][ci + j] = v)));
+    setRows(next);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, ri: number, ci: number) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (ri === rows.length - 1) addRow();
+    focusCell(ri + 1, ci);
+  };
+
+  return (
+    <div className="space-y-3" ref={wrapRef}>
+      <input
+        type="text"
+        placeholder="Judul tabel (opsional), contoh: Tabel 1. Hasil Pengujian"
+        className="w-full bg-zinc-950 border border-zinc-800 text-white p-3 rounded-xl outline-none focus:border-[#1ED760] text-sm"
+        value={cell.caption || ''}
+        onChange={(e) => onChange({ caption: e.target.value })}
+      />
+
+      <div className="overflow-x-auto rounded-xl border border-zinc-800">
+        <table className="border-collapse text-sm w-full">
+          <thead>
+            <tr>
+              {Array.from({ length: cols }, (_, ci) => (
+                <th key={ci} className="p-1 bg-zinc-950 border-b border-zinc-800">
+                  <button
+                    type="button"
+                    onClick={() => delCol(ci)}
+                    disabled={cols <= 1}
+                    title="Hapus kolom ini"
+                    className="w-full text-[11px] text-zinc-500 hover:text-red-400 disabled:opacity-30 disabled:hover:text-zinc-500"
+                  >
+                    Kolom {ci + 1} <i className="fas fa-times ms-1"></i>
+                  </button>
+                </th>
+              ))}
+              <th className="w-10 bg-zinc-950 border-b border-zinc-800"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, ri) => (
+              <tr key={ri}>
+                {r.map((c, ci) => (
+                  <td key={ci} className="p-0 border border-zinc-800">
+                    <input
+                      data-r={ri}
+                      data-c={ci}
+                      value={c}
+                      onChange={(e) => setValue(ri, ci, e.target.value)}
+                      onPaste={(e) => handlePaste(e, ri, ci)}
+                      onKeyDown={(e) => handleKeyDown(e, ri, ci)}
+                      placeholder={header && ri === 0 ? `Judul kolom ${ci + 1}` : ''}
+                      className={`w-full min-w-[130px] px-3 py-2 outline-none focus:bg-[#1ED760]/10 placeholder:text-zinc-600 ${
+                        header && ri === 0 ? 'bg-[#1ED760]/10 font-bold text-white' : 'bg-transparent text-zinc-200'
+                      }`}
+                    />
+                  </td>
+                ))}
+                <td className="p-0 border border-zinc-800 text-center">
+                  <button
+                    type="button"
+                    onClick={() => delRow(ri)}
+                    disabled={rows.length <= 1}
+                    title="Hapus baris ini"
+                    className="px-3 py-2 text-zinc-500 hover:text-red-400 disabled:opacity-30"
+                  >
+                    <i className="fas fa-times"></i>
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => addRow()} className="px-3 py-1.5 text-xs rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700">
+          <i className="fas fa-plus me-1 text-[#1ED760]"></i> Baris
+        </button>
+        <button type="button" onClick={addCol} className="px-3 py-1.5 text-xs rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700">
+          <i className="fas fa-plus me-1 text-[#1ED760]"></i> Kolom
+        </button>
+        <label className="flex items-center gap-2 text-xs text-zinc-400 ms-2 cursor-pointer">
+          <input type="checkbox" checked={header} onChange={(e) => onChange({ header: e.target.checked })} className="accent-[#1ED760]" />
+          Baris pertama sebagai judul kolom
+        </label>
+      </div>
+      <p className="text-xs text-zinc-500">
+        <i className="fas fa-lightbulb me-1 text-yellow-500"></i>
+        Tips: salin tabel dari Excel, Google Sheets, atau Word, lalu klik salah satu kotak dan tekan <b>Ctrl+V</b> — tabel terisi otomatis.
+        Tekan <b>Enter</b> untuk turun ke baris berikutnya (baris baru dibuat otomatis di baris terakhir).
+      </p>
+    </div>
+  );
 }
 
 interface ExistingLaprak {
@@ -82,6 +220,9 @@ function SecretCreatorContent() {
         type: c.type || 'text',
         content: c.content || '',
         language: c.language || 'dart',
+        rows: c.rows,
+        header: c.header,
+        caption: c.caption,
       }));
       setCells(formattedCells);
     } else {
@@ -131,6 +272,54 @@ function SecretCreatorContent() {
   const addTextCell = () => setCells(prev => [...prev, { id: Date.now(), type: 'text', content: '' }]);
   const addCodeCell = () => setCells(prev => [...prev, { id: Date.now(), type: 'code', content: '', language: 'dart' }]);
   const addImageCell = () => setCells(prev => [...prev, { id: Date.now(), type: 'image', content: '' }]);
+  const addTableCell = () =>
+    setCells(prev => [
+      ...prev,
+      { id: Date.now(), type: 'table', content: '', header: true, caption: '', rows: [['', '', ''], ['', '', ''], ['', '', '']] },
+    ]);
+
+  const updateCell = (id: number, patch: Partial<Cell>) => {
+    setCells(prev => prev.map(c => (c.id === id ? { ...c, ...patch } : c)));
+  };
+
+  // ===== Daftar bernomor / poin di cell teks =====
+  const textRefs = useRef<Record<number, HTMLTextAreaElement | null>>({});
+
+  const applyList = (id: number, kind: 'ol' | 'ul') => {
+    const ta = textRefs.current[id];
+    if (!ta) return;
+    const r = toggleList(ta.value, ta.selectionStart, ta.selectionEnd, kind);
+    updateCellContent(id, r.value);
+    requestAnimationFrame(() => {
+      ta.focus();
+      ta.setSelectionRange(r.selStart, r.selEnd);
+    });
+  };
+
+  const handleTextKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>, id: number) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+    const ta = e.currentTarget;
+    if (ta.selectionStart !== ta.selectionEnd) return;
+    const caret = ta.selectionStart;
+    const value = ta.value;
+
+    // Shift+Enter di dalam item daftar: baris baru masih di item yang sama
+    if (e.shiftKey) {
+      const line = value.slice(value.lastIndexOf('\n', caret - 1) + 1).split('\n')[0];
+      if (!NUMBERED_RE.test(line) && !BULLET_RE.test(line)) return;
+      e.preventDefault();
+      const insert = '\n   ';
+      updateCellContent(id, value.slice(0, caret) + insert + value.slice(caret));
+      requestAnimationFrame(() => ta.setSelectionRange(caret + insert.length, caret + insert.length));
+      return;
+    }
+
+    const r = handleListEnter(value, caret);
+    if (!r) return;
+    e.preventDefault();
+    updateCellContent(id, r.value);
+    requestAnimationFrame(() => ta.setSelectionRange(r.caret, r.caret));
+  };
 
   // Update isi cell
   const updateCellContent = (id: number, content: string) => {
@@ -472,12 +661,55 @@ function SecretCreatorContent() {
 
             {/* Isi Cell */}
             {cell.type === 'text' && (
-              <textarea
-                placeholder="Ketik teori, penjelasan modul, atau pembahasan di sini..."
-                className="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 outline-none focus:border-[#1ED760] min-h-[120px] text-zinc-200"
-                value={cell.content}
-                onChange={(e) => updateCellContent(cell.id, e.target.value)}
-              />
+              <div className="space-y-2">
+                {/* Toolbar daftar */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => applyList(cell.id, 'ol')}
+                    title="Jadikan baris yang dipilih daftar bernomor (1. 2. 3.)"
+                    className="px-2.5 py-1 text-xs rounded border border-zinc-700 bg-zinc-800 hover:bg-zinc-700"
+                  >
+                    <i className="fas fa-list-ol me-1 text-[#1ED760]"></i> Daftar Bernomor
+                  </button>
+                  <button
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => applyList(cell.id, 'ul')}
+                    title="Jadikan baris yang dipilih daftar poin (•)"
+                    className="px-2.5 py-1 text-xs rounded border border-zinc-700 bg-zinc-800 hover:bg-zinc-700"
+                  >
+                    <i className="fas fa-list-ul me-1 text-[#1ED760]"></i> Daftar Poin
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateCellContent(cell.id, renumberAll(cell.content))}
+                    title="Rapikan urutan nomor yang loncat / dobel"
+                    className="px-2.5 py-1 text-xs rounded border border-zinc-700 bg-zinc-800 hover:bg-zinc-700"
+                  >
+                    <i className="fas fa-sort-numeric-down me-1 text-[#1ED760]"></i> Rapikan Nomor
+                  </button>
+                </div>
+                <textarea
+                  ref={(el) => { textRefs.current[cell.id] = el; }}
+                  placeholder={"Ketik teori, penjelasan modul, atau pembahasan di sini...\n\nKetik \"1. \" lalu Enter: nomor berikutnya muncul otomatis. Enter di nomor kosong untuk berhenti."}
+                  className="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 outline-none focus:border-[#1ED760] min-h-[120px] text-zinc-200"
+                  value={cell.content}
+                  onChange={(e) => updateCellContent(cell.id, e.target.value)}
+                  onKeyDown={(e) => handleTextKeyDown(e, cell.id)}
+                />
+                {HAS_LIST_RE.test(cell.content) && (
+                  <div className="p-4 rounded-xl border border-zinc-800 bg-black/40">
+                    <p className="text-[11px] uppercase tracking-wider text-zinc-500 mb-2">Pratinjau</p>
+                    <LaprakText content={cell.content} className="text-zinc-200 text-sm" />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {cell.type === 'table' && (
+              <TableEditor cell={cell} onChange={(patch) => updateCell(cell.id, patch)} />
             )}
 
             {cell.type === 'code' && (
@@ -518,7 +750,7 @@ function SecretCreatorContent() {
         {cells.length === 0 && (
           <div className="text-center py-12 border border-dashed border-zinc-800 rounded-2xl text-zinc-500">
             <i className="fas fa-layer-group text-3xl mb-2 block opacity-40"></i>
-            <p>Belum ada cell konten. Tambahkan teks, kode, atau gambar di bawah ini.</p>
+            <p>Belum ada cell konten. Tambahkan teks, kode, gambar, atau tabel di bawah ini.</p>
           </div>
         )}
       </div>
@@ -547,6 +779,14 @@ function SecretCreatorContent() {
           className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-sm font-medium transition flex items-center gap-2"
         >
           <i className="fas fa-image text-[#1ED760]"></i> + Gambar
+        </button>
+
+        <button
+          type="button"
+          onClick={addTableCell}
+          className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-sm font-medium transition flex items-center gap-2"
+        >
+          <i className="fas fa-table text-[#1ED760]"></i> + Tabel
         </button>
 
         <button
