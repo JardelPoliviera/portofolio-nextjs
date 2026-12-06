@@ -468,6 +468,11 @@ export default function Kontak() {
             </Link>
           </li>
           <li className="nav-item">
+            <Link href="/proyek" className="nav-link">
+              <i className="fas fa-images"></i> Proyek
+            </Link>
+          </li>
+          <li className="nav-item">
             <Link href="/portofolio" className="nav-link">
               <i className="fas fa-book-open"></i> Portfolio
             </Link>
@@ -494,7 +499,7 @@ export default function Kontak() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, ease: smoothEase }}
-                className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#1ED760]/10 border border-[#1ED760]/30"
+                className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#1ED760]/10 border border-[#1ED760]/30!"
               >
                 <span className="text-sm text-[#1ED760] font-medium">Contact</span>
               </motion.div>
@@ -536,7 +541,7 @@ export default function Kontak() {
                       transition={{ duration: 0.5, delay: 0.3 + i * 0.1, ease: smoothEase }}
                       className="group flex items-center gap-3 w-fit text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-200"
                     >
-                      <div className="w-8 h-8 rounded-lg bg-[var(--bg-glass)] border border-[var(--border-glass)] group-hover:border-[#1ED760]/50 group-hover:bg-[#1ED760]/10 flex items-center justify-center shrink-0 transition-all duration-200">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--bg-glass)] border border-[var(--border-glass)] group-hover:border-[#1ED760]/50! group-hover:bg-[#1ED760]/10 flex items-center justify-center shrink-0 transition-all duration-200">
                         <Icon className="w-3.5 h-3.5 text-[var(--text-secondary)] group-hover:text-[#1ED760] transition-colors duration-200" />
                       </div>
                       {label}
@@ -574,7 +579,7 @@ export default function Kontak() {
                 </div>
 
                 {/* Notifikasi Alert */}
-                <div className={`alert alert-success bg-[#1ED760]/20 text-[#1ED760] border border-[#1ED760]/50 py-2 text-sm ${showSuccess ? "" : "d-none"}`}>Pesan berhasil dikirim!</div>
+                <div className={`alert alert-success bg-[#1ED760]/20 text-[#1ED760] border border-[#1ED760]/50! py-2 text-sm ${showSuccess ? "" : "d-none"}`}>Pesan berhasil dikirim!</div>
                 <div className={`alert alert-danger bg-red-500/20 text-red-400 border border-red-500/50 py-2 text-sm ${showError ? "" : "d-none"}`}>Harap isi semua kolom wajib!</div>
 
                 <FormDots />
@@ -587,14 +592,14 @@ export default function Kontak() {
                         type="text"
                         placeholder="Jardel Poliviera"
                         required
-                        className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[#1ED760] focus:bg-[var(--bg-glass-hover)] transition-all duration-200"
+                        className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[#1ED760]! focus:bg-[var(--bg-glass-hover)] transition-all duration-200"
                       />
                     </div>
                     <div className="flex flex-col gap-2">
                       <label className="text-xs font-semibold tracking-widest uppercase text-[var(--text-secondary)]">Subjek *</label>
                       <select
                         required
-                        className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-secondary)] outline-none focus:border-[#1ED760] focus:bg-[var(--bg-glass-hover)] transition-all duration-200"
+                        className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-secondary)] outline-none focus:border-[#1ED760]! focus:bg-[var(--bg-glass-hover)] transition-all duration-200"
                       >
                         <option value="" className="bg-[#121212]">
                           Pilih Subjek
@@ -618,7 +623,7 @@ export default function Kontak() {
                       type="email"
                       placeholder="email@contoh.com"
                       required
-                      className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[#1ED760] focus:bg-[var(--bg-glass-hover)] transition-all duration-200"
+                      className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[#1ED760]! focus:bg-[var(--bg-glass-hover)] transition-all duration-200"
                     />
                   </div>
 
@@ -628,7 +633,7 @@ export default function Kontak() {
                       placeholder="Tulis pesan Anda di sini"
                       rows={4}
                       required
-                      className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[#1ED760] focus:bg-[var(--bg-glass-hover)] resize-none transition-all duration-200"
+                      className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[#1ED760]! focus:bg-[var(--bg-glass-hover)] resize-none transition-all duration-200"
                     />
                   </div>
 

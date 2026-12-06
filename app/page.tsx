@@ -77,11 +77,12 @@ export default function Home() {
         <ul className="nav flex-column">
           <li className="nav-item"><Link href="/" className="nav-link active"><i className="fas fa-home"></i> Home</Link></li>
           <li className="nav-item"><Link href="/about" className="nav-link"><i className="fas fa-user"></i> About Me</Link></li>
+          <li className="nav-item"><Link href="/proyek" className="nav-link"><i className="fas fa-images"></i> Proyek</Link></li>
           <li className="nav-item"><Link href="/portofolio" className="nav-link"><i className="fas fa-book-open"></i> Portfolio</Link></li>
           <li className="nav-item"><Link href="/kontak" className="nav-link"><i className="fas fa-envelope"></i> Contact</Link></li>
           <li className="nav-item mt-4"><ThemeToggle /></li>
           <div className="mt-auto p-3">
-           <Link href="/arel-secret-creator" className="text-[var(--text-secondary)] opacity-50 hover:opacity-100 transition" title="Creator Access">
+           <Link href="/arel-secret-creator" className="text-[var(--text-secondary)]! opacity-50 hover:opacity-100 transition" title="Creator Access">
              <i className="fas fa-lock fa-sm"></i>
            </Link>
           </div>
@@ -97,10 +98,10 @@ export default function Home() {
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="p-5 mb-4 rounded-3 text-[var(--text-primary)] border border-[var(--border-glass)] backdrop-blur-md" 
+          className="p-3 p-md-5 mb-4 rounded-3 text-[var(--text-primary)] border border-[var(--border-glass)] backdrop-blur-md" 
           style={{ background: "var(--bg-glass)" }}
         >
-          <div className="container-fluid py-5">
+          <div className="container-fluid py-4 py-md-5">
             <div className="row align-items-center g-4">
               
               {/* Animasi teks meluncur dari kiri */}
@@ -112,8 +113,10 @@ export default function Home() {
               >
                 <h1 className="display-5 fw-bold text-[var(--text-primary)]">Jardel Poliviera Portofolio</h1>
                 <p className="fs-4 text-[var(--text-secondary)]">Mahasiswa Informatika yang memiliki ketertarikan pada Video Editing.</p>
-                <Link href="/portofolio" className="btn btn-success btn-lg rounded-pill px-4 mt-3 bg-[#1ED760] text-black border-0 hover:bg-[#1db954]">Lihat Portfolio</Link>
-                <Link href="/kontak" className="btn btn-outline-light btn-lg rounded-pill px-4 mt-3 ms-2 text-[var(--text-primary)] border-[var(--text-primary)] hover:bg-[var(--text-primary)] hover:text-[var(--grad-bg)]">Hubungi Saya</Link>
+                <div className="hero-actions">
+                  <Link href="/portofolio" className="btn btn-success btn-lg">Lihat Portfolio</Link>
+                  <Link href="/kontak" className="btn btn-outline-light btn-lg">Hubungi Saya</Link>
+                </div>
               </motion.div>
 
               {/* Animasi Instagram Card meluncur dari kanan */}

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, User, Briefcase, Mail, Moon, Sun } from "lucide-react";
+import { Home, User, Briefcase, Mail, Moon, Sun, Images } from "lucide-react";
 
 export function TubelightNavbar() {
   const pathname = usePathname();
@@ -39,6 +39,7 @@ export function TubelightNavbar() {
   const navItems = [
     { name: "Home", url: "/", icon: Home },
     { name: "About", url: "/about", icon: User },
+    { name: "Proyek", url: "/proyek", icon: Images },
     { name: "Portfolio", url: "/portofolio", icon: Briefcase },
     { name: "Contact", url: "/kontak", icon: Mail },
   ];
@@ -62,8 +63,8 @@ export function TubelightNavbar() {
               aria-label={item.name}
               className={`relative flex items-center justify-center rounded-full p-2 transition-all duration-200 ${
                 isActive
-                  ? "text-[#1ED760] bg-[#1ED760]/10"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-glass-hover)]"
+                  ? "text-[#1ED760]! bg-[#1ED760]/10"
+                  : "text-[var(--text-secondary)]! hover:text-[var(--text-primary)]! hover:bg-[var(--bg-glass-hover)]"
               }`}
             >
               <span className="hidden md:inline-block mr-2 text-xs font-medium">

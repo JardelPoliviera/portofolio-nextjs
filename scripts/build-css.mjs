@@ -71,6 +71,6 @@ if (!watchMode) {
     }
   }
 
-  const next = spawn("npx", ["next", "dev"], { stdio: "inherit", shell: true });
+  const next = spawn("npx next dev", { stdio: "inherit", shell: true });
   next.on("exit", (code) => process.exit(code ?? 0));
 }

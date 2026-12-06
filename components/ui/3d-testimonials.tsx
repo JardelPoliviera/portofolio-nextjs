@@ -77,7 +77,7 @@ export function Testimonials3D() {
                  "{testimonial.text}"
               </div>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center border border-[#1ED760] overflow-hidden shrink-0">
+                <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center border border-[#1ED760]! overflow-hidden shrink-0">
                    <img src={testimonial.image} alt={testimonial.name} className="w-full h-full object-cover" />
                 </div>
                 <div>

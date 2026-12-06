@@ -38,10 +38,10 @@ export default function GlassFolder({ label, meta, files = [], appearDelay = 0 }
         onClick={() => setIsOpen(!isOpen)}
       >
         {/* BAGIAN BELAKANG FOLDER (Kaca Bening) */}
-        <div className="absolute inset-0 bg-white/5 dark:bg-white/10 backdrop-blur-xl border border-white/20 rounded-xl rounded-tl-none shadow-2xl flex flex-col justify-end p-5">
+        <div className="absolute inset-0 bg-white/5 dark:bg-white/10 backdrop-blur-xl border border-white/20! rounded-xl rounded-tl-none shadow-2xl flex flex-col justify-end p-5">
            
            {/* Tab atas folder */}
-           <div className="absolute top-[-20px] left-0 w-[45%] h-[20px] bg-white/5 dark:bg-white/10 border-t border-l border-r border-white/20 rounded-t-lg backdrop-blur-xl" />
+           <div className="absolute top-[-20px] left-0 w-[45%] h-[20px] bg-white/5 dark:bg-white/10 border-t border-l border-r border-white/20! rounded-t-lg backdrop-blur-xl" />
 
            {/* ISI DOKUMEN (Tidak bening, menggunakan warna tema aslimu) */}
            <div className="absolute inset-x-4 top-0 bottom-4 flex flex-col justify-end z-0">
@@ -67,7 +67,7 @@ export default function GlassFolder({ label, meta, files = [], appearDelay = 0 }
 
         {/* BAGIAN DEPAN FOLDER (Kaca Penutup Bening) */}
         <motion.div
-          className="absolute inset-0 pointer-events-none bg-white/10 dark:bg-white/10 backdrop-blur-md border border-white/30 rounded-xl rounded-tl-none origin-bottom shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] flex flex-col justify-end p-5 z-20"
+          className="absolute inset-0 pointer-events-none bg-white/10 dark:bg-white/10 backdrop-blur-md border border-white/30! rounded-xl rounded-tl-none origin-bottom shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] flex flex-col justify-end p-5 z-20"
           animate={{ rotateX: isOpen ? -45 : 0 }} transition={{ type: "spring", stiffness: 200, damping: 25 }}
         >
            <div className="text-left">

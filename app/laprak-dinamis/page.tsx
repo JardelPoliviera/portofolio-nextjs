@@ -1,29 +1,26 @@
 "use client";
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { TubelightNavbar } from '@/components/ui/tubelight-navbar';
+import { CourseCard } from '@/components/ui/course-design-cards';
+import { LAPRAK_CARD_COLUMNS, toCardData, type LaprakRow } from '@/lib/laprak-cards';
 
-interface LaprakItem {
-  id?: number | string;
-  title: string;
-  course: string;
-  slug: string;
-  created_at: string;
-}
+type LaprakItem = LaprakRow;
 
 export default function DaftarLaprakDinamis() {
   const [lapraks, setLapraks] = useState<LaprakItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isRealtimeConnected, setIsRealtimeConnected] = useState(false);
+  const [courseFilter, setCourseFilter] = useState<string>('Semua');
 
   const fetchLapraks = useCallback(async () => {
     try {
       const { data, error } = await supabase
         .from('laprak')
-        .select('id, title, course, slug, created_at')
+        .select(LAPRAK_CARD_COLUMNS)
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -40,6 +37,17 @@ export default function DaftarLaprakDinamis() {
       setLoading(false);
     }
   }, []);
+
+  // Nama mata kuliah di data bisa beda huruf besar/kecil ("APLIKASI MOBILE" vs "Aplikasi mobile") -> disatukan
+  const courseKey = (c: string) => (c || '').trim().toLowerCase();
+  const courseLabel = (c: string) => courseKey(c).replace(/\b\w/g, (ch) => ch.toUpperCase());
+  const courses = useMemo(
+    () => Array.from(new Set(lapraks.map((l) => courseLabel(l.course)).filter(Boolean))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lapraks],
+  );
+  const visible =
+    courseFilter === 'Semua' ? lapraks : lapraks.filter((l) => courseLabel(l.course) === courseFilter);
 
   useEffect(() => {
     fetchLapraks();
@@ -77,13 +85,13 @@ export default function DaftarLaprakDinamis() {
         className="min-h-screen p-8 md:p-20 transition-colors duration-500 pb-32 pt-16 md:pt-20"
         style={{ backgroundColor: 'var(--bg-color)', color: 'var(--text-primary)' }}
       >
-        <div className="max-w-4xl mx-auto mt-5">
+        <div className="max-w-6xl mx-auto mt-5">
           
           {/* Tombol kembali & Status Realtime */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <Link
               href="/laprak"
-              className="text-secondary text-decoration-none hover:text-white transition-colors inline-flex items-center gap-2"
+              className="text-[var(--text-secondary)]! no-underline! hover:text-[var(--text-primary)]! transition-colors inline-flex items-center gap-2"
             >
               <i className="fas fa-arrow-left"></i> Kembali ke Folder
             </Link>
@@ -92,7 +100,7 @@ export default function DaftarLaprakDinamis() {
               {/* Pintasan Editor */}
               <Link
                 href="/arel-secret-creator"
-                className="text-xs px-3 py-1.5 rounded-full border border-[#1ED760]/30 bg-[#1ED760]/10 text-[#1ED760] hover:bg-[#1ED760]/20 transition flex items-center gap-1.5 font-semibold"
+                className="text-xs px-3 py-1.5 rounded-full border border-[#1ED760]/30! bg-[#1ED760]/10 text-[#1ED760]! no-underline! hover:bg-[#1ED760]/20 transition flex items-center gap-1.5 font-semibold"
               >
                 <i className="fas fa-pen-nib"></i> Editor Laprak
               </Link>
@@ -121,12 +129,39 @@ export default function DaftarLaprakDinamis() {
             </div>
           </div>
 
-          <div className="mb-8 border-b border-gray-300 dark:border-zinc-800 pb-4">
-            <h1 className="text-4xl font-bold mb-2">Arsip Web Dinamis</h1>
-            <p className="text-zinc-500">
-              Kumpulan laporan praktikum yang terhubung langsung & realtime ke database Supabase.
+          <div className="mb-6">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#1ED760]/30! bg-[#1ED760]/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-[#1ED760]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#1ED760]" /> Laporan Praktikum
+            </span>
+            <h1 className="mt-3 mb-2 text-4xl md:text-5xl font-extrabold tracking-tight text-[var(--text-primary)]!">
+              Arsip Web <span className="text-[#1ED760]">Dinamis</span>
+            </h1>
+            <p className="m-0 text-[var(--text-secondary)]">
+              Kumpulan laporan praktikum yang terhubung langsung &amp; realtime ke database Supabase.
             </p>
           </div>
+
+          {/* Filter mata kuliah */}
+          {!loading && courses.length > 1 && (
+            <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Filter mata kuliah">
+              {['Semua', ...courses].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  role="tab"
+                  aria-selected={courseFilter === c}
+                  onClick={() => setCourseFilter(c)}
+                  className={`rounded-full! px-[1rem] py-1.5 text-sm font-semibold transition ${
+                    courseFilter === c
+                      ? 'bg-[#1ED760] text-black'
+                      : 'bg-[var(--bg-glass)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-glass)]'
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* Notifikasi Error jika RLS belum dibuka */}
           {errorMsg && (
@@ -151,52 +186,13 @@ export default function DaftarLaprakDinamis() {
 
           {/* Konten Laprak */}
           {!loading && (
-            <div className="grid gap-4">
-              {lapraks.map((item, idx) => (
-                <div
-                  key={item.id || item.slug || idx}
-                  className="group relative p-6 rounded-2xl border backdrop-blur-md shadow-sm transition-all hover:scale-[1.01]"
-                  style={{
-                    backgroundColor: 'color-mix(in srgb, var(--text-primary) 5%, transparent)',
-                    borderColor: 'color-mix(in srgb, var(--text-primary) 10%, transparent)',
-                  }}
-                >
-                  <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-3">
-                    <Link href={`/laprak/${item.slug}`} className="flex-grow">
-                      <h2 className="text-xl font-bold mb-1 group-hover:text-[#1ED760] transition-colors">
-                        {item.title}
-                      </h2>
-                      <span className="text-xs font-mono px-2 py-1 rounded bg-[#1ED760]/20 text-[#1ED760]">
-                        {item.course}
-                      </span>
-                    </Link>
-
-                    <div className="flex items-center gap-3 self-end md:self-auto">
-                      <span className="text-sm opacity-50">
-                        {item.created_at
-                          ? new Date(item.created_at).toLocaleDateString('id-ID', {
-                              day: 'numeric',
-                              month: 'long',
-                              year: 'numeric',
-                            })
-                          : 'Baru saja'}
-                      </span>
-
-                      {/* Tombol Edit Laprak */}
-                      <Link
-                        href={`/arel-secret-creator?slug=${item.slug}`}
-                        title="Edit ulang laprak ini"
-                        className="px-3 py-1.5 rounded-lg border border-white/10 bg-white/5 hover:bg-[#1ED760] hover:text-black hover:border-[#1ED760] text-xs font-semibold transition flex items-center gap-1.5"
-                      >
-                        <i className="fas fa-pen"></i> Edit
-                      </Link>
-                    </div>
-                  </div>
-                </div>
+            <div className="grid gap-[1.25rem] sm:grid-cols-2 lg:grid-cols-3">
+              {visible.map((item, idx) => (
+                <CourseCard key={item.id || item.slug || idx} data={toCardData(item, idx)} />
               ))}
 
               {lapraks.length === 0 && !errorMsg && (
-                <div className="text-center py-16 opacity-60 border border-dashed border-white/10 rounded-2xl">
+                <div className="col-span-full text-center py-16 opacity-60 border border-dashed border-white/10 rounded-2xl">
                   <i className="fas fa-inbox text-3xl mb-3 block opacity-40"></i>
                   <p className="font-semibold mb-1">Belum ada laprak yang dipublikasikan.</p>
                   <p className="text-xs text-zinc-500">

@@ -45,6 +45,7 @@ export default function About() {
         <ul className="nav flex-column">
           <li className="nav-item"><Link href="/" className="nav-link"><i className="fas fa-home"></i> Home</Link></li>
           <li className="nav-item"><Link href="/about" className="nav-link active"><i className="fas fa-user"></i> About Me</Link></li>
+          <li className="nav-item"><Link href="/proyek" className="nav-link"><i className="fas fa-images"></i> Proyek</Link></li>
           <li className="nav-item"><Link href="/portofolio" className="nav-link"><i className="fas fa-book-open"></i> Portfolio</Link></li>
           <li className="nav-item"><Link href="/kontak" className="nav-link"><i className="fas fa-envelope"></i> Contact</Link></li>
           <li className="nav-item mt-4"><ThemeToggle /></li>
@@ -167,17 +168,17 @@ export default function About() {
                         </li>
                         <li className="mb-3">
                           <strong className="text-[var(--text-primary)]">SMA Uswatun Hasanah</strong> 
-                          <span className="badge border border-[var(--text-primary)]/40 text-[var(--text-primary)] float-end px-2.5 py-1 rounded-full text-xs">2021 - 2024</span><br />
+                          <span className="badge border border-[var(--text-primary)]/40! text-[var(--text-primary)] float-end px-2.5 py-1 rounded-full text-xs">2021 - 2024</span><br />
                           <small className="opacity-80">Pesantren Terpadu Serambi Mekkah</small>
                         </li>
                         <li className="mb-3">
                           <strong className="text-[var(--text-primary)]">SMP Uswatun Hasanah</strong> 
-                          <span className="badge border border-[var(--text-primary)]/40 text-[var(--text-primary)] float-end px-2.5 py-1 rounded-full text-xs">2018 - 2021</span><br />
+                          <span className="badge border border-[var(--text-primary)]/40! text-[var(--text-primary)] float-end px-2.5 py-1 rounded-full text-xs">2018 - 2021</span><br />
                           <small className="opacity-80">Pesantren Terpadu Serambi Mekkah</small>
                         </li>
                         <li>
                           <strong className="text-[var(--text-primary)]">SDN 078 Bengkulu Utara</strong> 
-                          <span className="badge border border-[var(--text-primary)]/40 text-[var(--text-primary)] float-end px-2.5 py-1 rounded-full text-xs">2012 - 2018</span><br />
+                          <span className="badge border border-[var(--text-primary)]/40! text-[var(--text-primary)] float-end px-2.5 py-1 rounded-full text-xs">2012 - 2018</span><br />
                         </li>
                       </ul>
                     </div>

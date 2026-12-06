@@ -593,3 +593,356 @@ i.text-success {
   border-color: #1fdf64;
   box-shadow: 0 6px 20px rgba(30, 215, 96, 0.3);
 }
+
+/* ================================================================== */
+/* PENYEGARAN TAMPILAN                                                 */
+/* ================================================================== */
+
+/* Bootstrap .border memakai !important dan menimpa warna border Tailwind
+   (jadi abu-abu terang). Layer ini mengembalikannya ke border kaca yang halus.
+   Border yang memang berwarna khusus pakai modifier ! Tailwind, mis. border-[#1ED760]! */
+@layer bsfix {
+  .border {
+    border-color: var(--border-glass) !important;
+  }
+}
+
+/* Sidebar: menu berbentuk pil yang tidak menempel ke tepi */
+.sidebar .nav {
+  gap: 4px;
+}
+.sidebar .nav-link {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  margin: 0 14px;
+  padding: 10px 14px !important;
+  border-radius: 12px;
+}
+.sidebar .nav-link i {
+  width: 18px;
+  text-align: center;
+}
+.sidebar .brand-section h4 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Tombol hero: ukuran dan gaya huruf seragam */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 1.5rem;
+}
+.hero-actions .btn {
+  margin: 0 !important;
+  padding: 10px 26px !important;
+  font-size: 1rem !important;
+  font-weight: 600;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  border-radius: 999px !important;
+}
+.hero-actions .btn-outline-light {
+  border: 1px solid var(--border-glass) !important;
+  background: var(--bg-glass-hover) !important;
+  color: var(--text-primary) !important;
+}
+.hero-actions .btn-outline-light:hover {
+  border-color: var(--spotify-accent) !important;
+  color: var(--spotify-accent) !important;
+}
+
+/* Deretan tools di kartu Instagram: selalu 4 kolom, tidak terpotong */
+.tool-deck-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.tool-item {
+  min-width: 0;
+}
+.tool-badge {
+  width: 100%;
+  max-width: 44px;
+  aspect-ratio: 1;
+  height: auto;
+}
+.tool-label {
+  white-space: normal;
+  line-height: 1.15;
+  font-size: 0.6rem;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* ================================================================== */
+/* KARTU LAPRAK — LIQUID GLASS (ikut tema terang & gelap)              */
+/* --lg-tint diisi dari komponen: warna mata kuliah dalam format "r g b" */
+/* ================================================================== */
+html,
+html[data-theme="dark"] {
+  --lg-bg: rgba(255, 255, 255, 0.045);
+  --lg-bg-strong: rgba(255, 255, 255, 0.07);
+  --lg-edge: rgba(255, 255, 255, 0.14);
+  --lg-shine: rgba(255, 255, 255, 0.28);
+  --lg-footer: rgba(0, 0, 0, 0.22);
+  --lg-chip: rgba(255, 255, 255, 0.08);
+  --lg-track: rgba(255, 255, 255, 0.1);
+  --lg-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+  --lg-orb-alpha: 0.55;
+  --lg-tint-alpha: 0.16;
+}
+html[data-theme="light"] {
+  --lg-bg: rgba(255, 255, 255, 0.55);
+  --lg-bg-strong: rgba(255, 255, 255, 0.75);
+  --lg-edge: rgba(255, 255, 255, 0.95);
+  --lg-shine: rgba(255, 255, 255, 1);
+  --lg-footer: rgba(255, 255, 255, 0.45);
+  --lg-chip: rgba(0, 0, 0, 0.05);
+  --lg-track: rgba(0, 0, 0, 0.08);
+  --lg-shadow: 0 16px 36px rgba(30, 60, 40, 0.14), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --lg-orb-alpha: 0.45;
+  --lg-tint-alpha: 0.12;
+}
+
+.lg-card {
+  --lg-tint: 30 215 96;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 26px;
+  color: var(--text-primary);
+  background:
+    linear-gradient(150deg, rgb(var(--lg-tint) / var(--lg-tint-alpha)) 0%, transparent 55%),
+    linear-gradient(180deg, var(--lg-bg-strong), var(--lg-bg));
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--lg-edge);
+  box-shadow:
+    inset 0 1px 0 var(--lg-shine),
+    inset 0 0 0 1px rgb(var(--lg-tint) / 0.06),
+    inset 0 -18px 30px -24px rgb(var(--lg-tint) / 0.35),
+    var(--lg-shadow);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+/* Pantulan cahaya di sudut kiri atas (kesan kaca melengkung) */
+.lg-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.22), transparent 45%),
+    radial-gradient(80% 40% at 100% 100%, rgba(255, 255, 255, 0.06), transparent 60%);
+  pointer-events: none;
+}
+/* Kilau yang menyapu saat hover */
+.lg-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  z-index: 2;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: skewX(-18deg) translateX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.lg-card:hover {
+  transform: translateY(-4px);
+  border-color: rgb(var(--lg-tint) / 0.45);
+  box-shadow:
+    inset 0 1px 0 var(--lg-shine),
+    inset 0 0 0 1px rgb(var(--lg-tint) / 0.12),
+    inset 0 -18px 30px -22px rgb(var(--lg-tint) / 0.5),
+    0 22px 48px rgb(var(--lg-tint) / 0.18),
+    var(--lg-shadow);
+}
+.lg-card:hover::after {
+  opacity: 1;
+  transform: skewX(-18deg) translateX(420%);
+  transition: transform 0.9s ease, opacity 0.2s ease;
+}
+
+/* Cahaya warna mata kuliah di balik kaca */
+.lg-orb {
+  position: absolute;
+  z-index: -1;
+  top: -70px;
+  right: -60px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--lg-tint) / var(--lg-orb-alpha)), transparent 68%);
+  filter: blur(16px);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.lg-card:hover .lg-orb {
+  transform: translate(-18px, 14px) scale(1.12);
+}
+
+.lg-body {
+  flex: 1;
+  padding: 1.25rem 1.25rem 1.35rem;
+}
+.lg-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.lg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(var(--lg-tint));
+  box-shadow: 0 0 10px rgb(var(--lg-tint) / 0.8);
+}
+.lg-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px !important;
+  border: 1px solid var(--lg-edge) !important;
+  background: var(--lg-chip) !important;
+  color: var(--text-primary) !important;
+  text-decoration: none !important;
+  box-shadow: inset 0 1px 0 var(--lg-shine);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.lg-icon-btn:hover {
+  background: rgb(var(--lg-tint) / 0.2) !important;
+  border-color: rgb(var(--lg-tint) / 0.5) !important;
+  color: rgb(var(--lg-tint)) !important;
+}
+.lg-title-link {
+  display: block;
+  margin-top: 0.9rem;
+  text-decoration: none !important;
+  color: inherit !important;
+}
+.lg-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  transition: color 0.2s ease;
+}
+.lg-title-link:hover .lg-title {
+  color: rgb(var(--lg-tint));
+}
+.lg-course {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgb(var(--lg-tint));
+}
+html[data-theme="light"] .lg-course,
+html[data-theme="light"] .lg-title-link:hover .lg-title {
+  filter: brightness(0.75) saturate(1.2);
+}
+.lg-progress {
+  margin-top: 1.2rem;
+}
+.lg-progress-label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.lg-strong {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.lg-track {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lg-track);
+}
+.lg-track > span {
+  background: rgb(var(--lg-tint));
+  box-shadow: 0 0 8px rgb(var(--lg-tint) / 0.6);
+}
+
+.lg-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 0.85rem 1.25rem;
+  background: var(--lg-footer);
+  border-top: 1px solid var(--lg-edge);
+}
+.lg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lg-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--lg-chip);
+  border: 1px solid var(--lg-edge);
+}
+.lg-action {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border-radius: 999px !important;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #06140c !important;
+  text-decoration: none !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 6px 16px rgb(var(--lg-tint) / 0.35);
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+.lg-action:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-card,
+  .lg-card::after,
+  .lg-orb {
+    transition: none !important;
+  }
+  .lg-card:hover {
+    transform: none;
+  }
+}
