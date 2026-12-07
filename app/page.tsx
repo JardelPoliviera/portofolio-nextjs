@@ -3,11 +3,11 @@
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import Link from 'next/link';
 import { SqueezeCarousel, type SqueezeSlide } from '@/components/ui/squeeze-carousel';
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { useState } from 'react';
+import { motion, type Variants } from 'framer-motion';
 import { TubelightNavbar } from '@/components/ui/tubelight-navbar';
 import { XRayLensHero } from '@/components/ui/xray-lens-hero';
-import { Camera, Clapperboard, PenTool, Sparkles } from 'lucide-react';
+import { Camera, Clapperboard, PenTool, Sparkles, Users } from 'lucide-react';
+import { FaqLiquidAccordion, type FaqItem } from '@/components/ui/faq-liquid-accordion';
 
 // Hiasan hero: chip keahlian di sudut & pita kata yang berjalan di bawah
 const heroBadges = [
@@ -17,6 +17,32 @@ const heroBadges = [
   { label: 'Fotografi', icon: <Camera size={14} /> },
 ];
 const heroMarquee = ['Video Editing', 'Motion Graphics', 'UI/UX Design', 'Fotografi', 'Post Design', 'After Effects', 'Figma', 'CapCut', 'Alight Motion', 'Lightroom'];
+
+// Isi accordion "Keahlian Tambahan"
+const skillDetails: FaqItem[] = [
+  {
+    id: "foto-desain",
+    question: "Fotografi & Design",
+    icon: <Camera size={18} />,
+    answer: "Mengolah warna dan pencahayaan foto di Lightroom, serta merancang antarmuka dan prototipe web di Figma.",
+  },
+  {
+    id: "videografi",
+    question: "Videografi",
+    icon: <Clapperboard size={18} />,
+    answer: "Mengedit video dan membuat motion graphics dengan After Effects, Alight Motion, dan CapCut.",
+  },
+  {
+    id: "soft-skill",
+    question: "Soft Skill",
+    icon: <Users size={18} />,
+    meters: [
+      { label: "Menguasai IT", value: 84 },
+      { label: "Menyampaikan gagasan dengan baik", value: 88 },
+      { label: "Bekerja dalam tim", value: 90 },
+    ],
+  },
+];
 
 // --- DATA UNTUK FEATURED HIGHLIGHTS ---
 const highlightSlides: SqueezeSlide[] = [
@@ -73,8 +99,6 @@ const staggerContainer: Variants = {
 };
 
 export default function Home() {
-  const [isSkillsOpen, setIsSkillsOpen] = useState(false);
-
   return (
     <>
       {/* --- NAVBAR MOBILE --- */}
@@ -166,47 +190,20 @@ export default function Home() {
           </div>
         </motion.div>
 
-        {/* Bagian Keahlian (Accordion Interaktif) */}
-        <motion.div variants={fadeUpVariant} className="accordion-item mb-5 rounded-2xl overflow-hidden border border-[var(--border-glass)]" style={{ backgroundColor: "var(--bg-glass)" }}>
-          <h2 className="accordion-header m-0">
-            <button 
-              className={`w-full flex items-center justify-between p-4 text-start font-semibold transition-colors duration-200 ${
-                isSkillsOpen ? 'bg-[var(--bg-glass-hover)] text-[#1ED760]' : 'text-[var(--text-primary)] hover:bg-[var(--bg-glass-hover)]'
-              }`}
-              type="button" 
-              onClick={() => setIsSkillsOpen(!isSkillsOpen)}
-            >
-              <span className="flex items-center gap-3">
-                <i className="fas fa-code text-[#1ED760] text-lg"></i>
-                <span className="text-base font-semibold">Keahlian Tambahan (Skills Detail)</span>
-              </span>
-              <i className={`fas fa-chevron-down text-sm transition-transform duration-300 ${isSkillsOpen ? 'rotate-180 text-[#1ED760]' : 'opacity-60'}`}></i>
-            </button>
-          </h2>
-          <AnimatePresence initial={false}>
-            {isSkillsOpen && (
-              <motion.div
-                key="home-skills-detail"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.35, ease: "easeInOut" }}
-                className="overflow-hidden"
-              >
-                <div className="p-5 border-t border-[var(--border-glass)] flex flex-col gap-3" style={{ color: "var(--text-secondary)" }}>
-                  <div>
-                    <p className="mb-1 text-[var(--text-primary)] font-semibold">Fotografi & Design</p>
-                    <small className="opacity-80">Lightroom & Figma</small>
-                  </div>
-                  <hr className="m-0 border-[var(--border-glass)]" />
-                  <div>
-                    <p className="mb-1 text-[var(--text-primary)] font-semibold">Videografi</p>
-                    <small className="opacity-80">After Effects & Alight Motion</small>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        {/* Bagian Keahlian (Accordion Liquid) */}
+        <motion.div
+          className="mb-5"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-50px" }}
+          variants={fadeUpVariant}
+        >
+          <FaqLiquidAccordion
+            items={skillDetails}
+            title="Keahlian Tambahan"
+            subtitle="Tools yang saya pakai dan kemampuan pendukung."
+            searchable={false}
+          />
         </motion.div>
 
         <div className="pb-28"></div>
