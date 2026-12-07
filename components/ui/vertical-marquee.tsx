@@ -42,56 +42,131 @@ const editingTools = [
   }
 ];
 
+type CardSize = "default" | "compact" | "mini";
+
 // Komponen Card
 const ReviewCard = ({
   img,
   name,
   role,
   text,
+  size = "default",
 }: {
   img: string;
   name: string;
   role: string;
   text: string;
+  size?: CardSize;
 }) => {
+  // Catatan: spasi pakai nilai arbitrer (p-[..], gap-[..]) karena p-5/gap-4 milik Bootstrap ber-!important
+  const box = {
+    default: "gap-4 p-6 w-[280px] h-[280px] shadow-xl",
+    compact: "gap-[0.75rem] p-[1.25rem] w-[252px] shadow-lg",
+    // mini tanpa blur latar: kolom panjang berisi banyak kartu blur berat digambar browser (bisa tidak tampil)
+    mini: "gap-[0.6rem] p-[0.9rem] w-full shadow-md backdrop-blur-none!",
+  }[size];
   return (
     // Menggunakan variabel CSS agar teks dan background beradaptasi pada Mode Terang/Gelap
-    <div className="relative flex flex-col justify-center gap-4 p-6 rounded-3xl shrink-0 w-[280px] h-[280px] border border-[var(--border-glass)] bg-[var(--bg-glass)] backdrop-blur-md shadow-xl overflow-hidden">
-      <div className="flex flex-row items-center gap-4">
+    <div
+      className={`relative flex flex-col justify-center rounded-3xl shrink-0 border border-[var(--border-glass)] bg-[var(--bg-glass)] backdrop-blur-md overflow-hidden ${box}`}
+    >
+      <div className={`flex flex-row items-center ${size === "default" ? "gap-4" : size === "compact" ? "gap-[0.85rem]" : "gap-[0.6rem]"}`}>
         {/* Menggunakan rounded-xl (kotak bersudut tumpul) agar lebih cocok untuk logo software */}
-        <img className="rounded-xl w-12 h-12 border border-[var(--border-glass)] object-cover shadow-sm" alt={name} src={img} />
-        <div className="flex flex-col">
-          <span className="text-sm font-bold text-[var(--text-primary)]">{name}</span>
-          <span className="text-xs text-[#1ED760] font-medium">{role}</span>
+        <img
+          className={`rounded-xl border border-[var(--border-glass)] object-cover shadow-sm shrink-0 ${size === "mini" ? "w-9 h-9" : "w-12 h-12"}`}
+          alt={name}
+          src={img}
+        />
+        <div className="flex min-w-0 flex-col">
+          <span className={`font-bold leading-tight text-[var(--text-primary)] ${size === "mini" ? "text-[0.8rem]" : "text-sm"}`}>{name}</span>
+          <span className={`font-medium leading-tight text-[#1ED760] ${size === "mini" ? "text-[0.66rem]" : "text-xs"}`}>{role}</span>
         </div>
       </div>
-      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+      <p
+        className={`text-[var(--text-secondary)] leading-relaxed ${
+          size === "default" ? "text-sm" : size === "compact" ? "text-[0.8rem] mb-0!" : "text-[0.72rem] mb-0!"
+        }`}
+      >
         {text}
       </p>
     </div>
   );
 };
 
-export function VerticalMarquee() {
-  const singleColumn = [...editingTools, ...editingTools]; 
+const FADE = "linear-gradient(to bottom, transparent, black 15%, black 85%, transparent)";
+
+// Satu kolom kartu yang bergulir tanpa henti (loop tak terbatas). Isi digandakan dan digeser -50%:
+// saat salinan pertama habis, salinan kedua sudah tepat di posisinya, jadi tidak pernah kosong/"melompat".
+// Tiap kartu diberi jarak bawah (bukan gap) supaya kedua salinan tepat sama tinggi.
+function ScrollColumn({
+  items,
+  size,
+  reverse = false,
+  duration = 30,
+}: {
+  items: typeof editingTools;
+  size: CardSize;
+  reverse?: boolean;
+  duration?: number;
+}) {
+  const space = size === "default" ? "pb-6" : size === "compact" ? "pb-4" : "pb-[0.75rem]";
+  return (
+    <div
+      className="animate-marquee-vertical flex flex-col items-center"
+      style={{ animationDuration: `${duration}s`, animationDirection: reverse ? "reverse" : "normal" }}
+    >
+      {[...items, ...items].map((tool, i) => (
+        <div key={i} className={`flex w-full justify-center ${space}`}>
+          <ReviewCard {...tool} size={size} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// compact: kartu lebih kecil & tanpa tinggi tetap, dipakai di dalam kartu profil About
+// columns={2}: dua kolom kartu kecil yang bergulir berlawanan arah
+// className: ganti tinggi wadah (default h-[600px])
+export function VerticalMarquee({
+  className = "h-[600px]",
+  compact = false,
+  columns = 1,
+}: {
+  className?: string;
+  compact?: boolean;
+  columns?: 1 | 2;
+}) {
+  // Kolom kedua mulai dari tool ke-4 supaya dua kolom tidak menampilkan kartu yang sama berdampingan
+  const shifted = [...editingTools.slice(3), ...editingTools.slice(0, 3)];
 
   return (
-    <div className="relative flex h-[600px] w-full flex-row items-center justify-center overflow-hidden [perspective:1000px]">
-      
-      <div 
-        className="flex h-full w-full justify-center"
-        style={{
-          maskImage: "linear-gradient(to bottom, transparent, black 15%, black 85%, transparent)",
-          WebkitMaskImage: "linear-gradient(to bottom, transparent, black 15%, black 85%, transparent)",
-          transform: "rotateZ(-5deg) scale(1.1)"
-        }}
-      >
-        <div className="flex flex-col gap-6 py-4 animate-marquee-vertical items-center">
-          {singleColumn.map((tool, i) => (
-            <ReviewCard key={i} {...tool} />
-          ))}
+    <div className={`relative flex w-full flex-row items-center justify-center overflow-hidden [perspective:1000px] ${className}`}>
+      {columns === 2 ? (
+        <div
+          className="grid h-full w-full grid-cols-2 gap-[0.75rem] px-[0.85rem]"
+          style={{ maskImage: FADE, WebkitMaskImage: FADE, transform: "rotateZ(-3deg) scale(1.04)" }}
+        >
+          <div className="overflow-hidden">
+            <ScrollColumn items={editingTools} size="mini" duration={34} />
+          </div>
+          <div className="overflow-hidden">
+            <ScrollColumn items={shifted} size="mini" duration={34} reverse />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div
+          className="flex h-full w-full justify-center"
+          style={{
+            maskImage: FADE,
+            WebkitMaskImage: FADE,
+            transform: compact ? "rotateZ(-3deg)" : "rotateZ(-5deg) scale(1.1)",
+          }}
+        >
+          <div className="py-4">
+            <ScrollColumn items={editingTools} size={compact ? "compact" : "default"} />
+          </div>
+        </div>
+      )}
 
       <style>{`
         @keyframes marquee-vertical {
@@ -101,11 +176,8 @@ export function VerticalMarquee() {
         .animate-marquee-vertical {
           animation: marquee-vertical 30s linear infinite;
         }
-        
-        /* Tambahan agar animasi berhenti jika mouse diarahkan (hover) untuk mempermudah membaca */
-        .animate-marquee-vertical:hover {
-          animation-play-state: paused;
-        }
+
+        /* Sengaja tidak berhenti saat di-hover/disentuh: kartu terus bergulir */
       `}</style>
     </div>
   );

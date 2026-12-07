@@ -1343,3 +1343,240 @@ html[data-theme="light"] {
     animation: none;
   }
 }
+
+/* ========================================================= */
+/* ABOUT — KARTU PROFIL (app/about/page.tsx)                  */
+/* Class biasa supaya tidak kalah oleh gaya elemen Bootstrap. */
+/* ========================================================= */
+.ab-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  /* Kanan: dua kolom kartu tools bergulir */
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 38%, 470px);
+  gap: 2.25rem;
+  padding: 2rem;
+  border: 1px solid var(--border-glass);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(60% 60% at 0% 0%, var(--xr-glow), transparent 70%),
+    var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+/* Kolom kiri: isi profil */
+.ab-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.35rem;
+  min-width: 0;
+  /* Ukuran nama (.ab-name) mengikuti lebar kolom profil ini */
+  container-type: inline-size;
+}
+/* Kolom kanan: kartu tools bergulir, menempel ke tepi kanan kartu */
+.ab-side {
+  position: relative;
+  margin: -2rem -2rem -2rem 0;
+  border-left: 1px solid var(--border-glass);
+  background: color-mix(in srgb, var(--bg-glass) 50%, transparent);
+  overflow: hidden;
+}
+/* Diposisikan absolut supaya tinggi daftar kartu tidak ikut memanjangkan kartu profil */
+.ab-side > * {
+  position: absolute !important;
+  inset: 0;
+}
+
+.ab-head {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.ab-photo {
+  flex-shrink: 0;
+  width: 132px;
+  height: 132px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 3px solid #1ed760;
+  box-shadow: 0 0 0 6px rgba(30, 215, 96, 0.12), 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+}
+.ab-id {
+  min-width: 0;
+}
+.ab-eyebrow {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1ed760;
+}
+.ab-name {
+  margin: 0;
+  font-family: var(--font-hero), "Inter", system-ui, sans-serif;
+  /* Mengikuti lebar kartu supaya nama muat satu baris */
+  font-size: clamp(1.9rem, 8.6cqi, 3.6rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+}
+.ab-sub {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.ab-bio {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.ab-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.ab-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-glass);
+  border-radius: 1rem;
+  background: var(--xr-chip);
+}
+.ab-stat strong {
+  font-family: var(--font-hero), "Inter", system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #1ed760;
+}
+.ab-stat span {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.ab-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--border-glass);
+}
+.ab-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.ab-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.ab-contact:hover {
+  color: var(--text-primary);
+}
+.ab-contact i {
+  width: 1rem;
+  text-align: center;
+  color: #1ed760;
+}
+.ab-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.ab-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 18%, transparent);
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.ab-social i {
+  color: #1ed760;
+}
+.ab-social:hover {
+  color: var(--text-primary);
+  background: var(--bg-glass-hover);
+  border-color: #1ed760;
+  transform: translateY(-1px);
+}
+
+@media (max-width: 991.98px) {
+  .ab-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .ab-side {
+    height: 340px;
+    margin: 0 -2rem -2rem;
+    border-left: 0;
+    border-top: 1px solid var(--border-glass);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .ab-card {
+    padding: 1.4rem;
+    border-radius: 1.25rem;
+  }
+  .ab-side {
+    margin: 0 -1.4rem -1.4rem;
+  }
+  .ab-head {
+    flex-direction: column;
+    text-align: center;
+    gap: 1rem;
+  }
+  .ab-photo {
+    width: 116px;
+    height: 116px;
+  }
+  .ab-bio {
+    text-align: center;
+  }
+  .ab-socials {
+    justify-content: center;
+  }
+  .ab-foot {
+    flex-direction: column;
+    align-items: center;
+  }
+  .ab-contacts {
+    align-items: center;
+  }
+  .ab-stat {
+    padding: 0.75rem 0.6rem;
+    text-align: center;
+  }
+  .ab-stat strong {
+    font-size: 1.45rem;
+  }
+  .ab-stat span {
+    font-size: 0.7rem;
+  }
+}

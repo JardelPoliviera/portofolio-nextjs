@@ -55,67 +55,71 @@ export default function About() {
       <main className="main-content">
         
         {/* ============================================== */}
-        {/* HEADER DENGAN 2 KOLOM (PROFIL KIRI, MARQUEE KANAN) */}
+        {/* HEADER: SATU KARTU KACA (PROFIL KIRI, KARTU TOOLS BERGULIR KANAN) */}
         {/* ============================================== */}
-        <div className="container-fluid mt-5 pt-5 px-3 md:px-5">
-          <div className="row align-items-center g-5 min-vh-50 pb-5">
-            
-            {/* Kolom Kiri: Profil Anda */}
-            <motion.div 
-              initial="hidden"
-              animate="visible"
-              variants={staggerContainer}
-              className="col-lg-6"
-            >
-              <div className="d-flex flex-column flex-md-row align-items-center align-items-md-start gap-4 text-center text-md-start">
-                <motion.img 
+        <div className="container-fluid mt-2 pt-2 px-3 md:px-5">
+          <motion.div initial="hidden" animate="visible" variants={staggerContainer} className="ab-card mb-4">
+            {/* Kiri: profil */}
+            <div className="ab-main">
+              <div className="ab-head">
+                <motion.img
                   variants={fadeUpVariant}
-                  src="/images/profile.jpg" 
-                  alt="Profile" 
-                  className="rounded-circle shadow-lg flex-shrink-0 border-4 border-[var(--border-glass)]" 
-                  style={{ width: "200px", height: "200px", objectFit: "cover" }} 
+                  src="/images/profile.jpg"
+                  alt="Foto Jardel Poliviera"
+                  className="ab-photo"
                 />
-                
-                <motion.div variants={fadeUpVariant} className="w-100">
-                  <small className="text-[#1ED760] text-uppercase fw-bold d-block mb-2">Desain Web & Video Editing</small>
-                  <h1 className="fw-bold display-4 text-[var(--text-primary)]">Jardel Poliviera</h1>
-                  <p className="text-[var(--text-secondary)] mb-4">Mahasiswa Informatika • Universitas Andalas</p>
-                  
-                  {/* Email & Telepon disusun ke bawah */}
-                  <div className="d-flex flex-column gap-2 justify-content-center justify-content-md-start text-sm mb-4">
-                    <span className="text-[var(--text-secondary)]">
-                      <i className="fas fa-envelope text-[#1ED760] me-3 w-4 text-center"></i>
-                      jardelpoliviera@gmail.com
-                    </span>
-                    <span className="text-[var(--text-secondary)]">
-                      <i className="fas fa-phone text-[#1ED760] me-3 w-4 text-center"></i>
-                      +62 822 6972 7118
-                    </span>
-                  </div>
-
-                  <div className="d-flex gap-3 justify-content-center justify-content-md-start">
-                    <a href="https://www.instagram.com/areljrdl/" target="_blank" rel="noopener noreferrer" className="btn text-[var(--text-primary)] rounded-pill px-4 hover:bg-[var(--bg-glass-hover)]" style={{ backgroundColor: "var(--bg-glass)", border: "1px solid var(--border-glass)" }}>
-                      <i className="fab fa-instagram me-2 text-[#1ED760]"></i> Instagram
-                    </a>
-                    <a href="https://www.linkedin.com/in/jardel-poliviera-51288a320/" target="_blank" rel="noopener noreferrer" className="btn text-[var(--text-primary)] rounded-pill px-4 hover:bg-[var(--bg-glass-hover)]" style={{ backgroundColor: "var(--bg-glass)", border: "1px solid var(--border-glass)" }}>
-                      <i className="fab fa-linkedin me-2 text-[#1ED760]"></i> LinkedIn
-                    </a>
-                  </div>
+                <motion.div variants={fadeUpVariant} className="ab-id">
+                  <span className="ab-eyebrow">Desain Web & Video Editing</span>
+                  <h1 className="ab-name">Jardel Poliviera</h1>
+                  <p className="ab-sub">Mahasiswa Informatika • Universitas Andalas</p>
                 </motion.div>
               </div>
-            </motion.div>
 
-            {/* Kolom Kanan: Vertical Marquee Tools */}
-            <motion.div 
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-              className="col-lg-6"
-            >
-              <VerticalMarquee />
-            </motion.div>
+              <motion.p variants={fadeUpVariant} className="ab-bio">
+                Saya suka menggabungkan desain dan cerita visual — mulai dari merancang antarmuka web di Figma,
+                sampai mengedit video dan motion graphics dengan After Effects, Alight Motion, dan CapCut.
+              </motion.p>
 
-          </div>
+              <motion.div variants={fadeUpVariant} className="ab-stats">
+                <div className="ab-stat">
+                  <strong>S1</strong>
+                  <span>Informatika · 2024–sekarang</span>
+                </div>
+                <div className="ab-stat">
+                  <strong>3</strong>
+                  <span>Proyek di 2025</span>
+                </div>
+                <div className="ab-stat">
+                  <strong>5</strong>
+                  <span>Tools kreatif</span>
+                </div>
+              </motion.div>
+
+              <motion.div variants={fadeUpVariant} className="ab-foot">
+                <div className="ab-contacts">
+                  <a href="mailto:jardelpoliviera@gmail.com" className="ab-contact">
+                    <i className="fas fa-envelope"></i> jardelpoliviera@gmail.com
+                  </a>
+                  <a href="tel:+6282269727118" className="ab-contact">
+                    <i className="fas fa-phone"></i> +62 822 6972 7118
+                  </a>
+                </div>
+                <div className="ab-socials">
+                  <a href="https://www.instagram.com/areljrdl/" target="_blank" rel="noopener noreferrer" className="ab-social">
+                    <i className="fab fa-instagram"></i> Instagram
+                  </a>
+                  <a href="https://www.linkedin.com/in/jardel-poliviera-51288a320/" target="_blank" rel="noopener noreferrer" className="ab-social">
+                    <i className="fab fa-linkedin"></i> LinkedIn
+                  </a>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Kanan: kartu tools yang bergulir, di dalam kartu yang sama */}
+            <motion.div variants={fadeUpVariant} className="ab-side">
+              <VerticalMarquee columns={2} className="h-full" />
+            </motion.div>
+          </motion.div>
         </div>
 
         {/* ============================================== */}
