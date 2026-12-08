@@ -117,7 +117,7 @@ export default function Home() {
           <li className="nav-item"><Link href="/kontak" className="nav-link"><i className="fas fa-envelope"></i> Contact</Link></li>
           <li className="nav-item mt-4"><ThemeToggle /></li>
           <div className="mt-auto p-3">
-           <Link href="/arel-secret-creator" className="text-[var(--text-secondary)]! opacity-50 hover:opacity-100 transition" title="Creator Access">
+           <Link href="/admin" className="text-[var(--text-secondary)]! opacity-50 hover:opacity-100 transition" title="Admin">
              <i className="fas fa-lock fa-sm"></i>
            </Link>
           </div>

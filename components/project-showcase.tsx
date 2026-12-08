@@ -1,58 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
+import { DEFAULT_PROJECTS, type ProjectItem } from "@/lib/portfolio";
 
 // Warna panggung carousel mengikuti tema situs (lihat --grad-bg di globals.css)
 const STAGE_BG = { dark: "#101211", light: "#eef1ef" } as const;
 
-export interface ProjectItem {
-  title: string;
-  category: string;
-  description: string;
-  image: string;
-  href: string;
-}
-
-// Data proyek — gambar diambil dari folder public/images
-export const PROJECTS: ProjectItem[] = [
-  {
-    title: "Chroma",
-    category: "UI/UX · Web App",
-    description: "Desain antarmuka aplikasi web di Figma",
-    image: "/images/proyek/chroma.webp",
-    href: "https://steel-thank-36339945.figma.site",
-  },
-  {
-    title: "Kasir",
-    category: "UI/UX · Point of Sales",
-    description: "Desain aplikasi kasir untuk toko",
-    image: "/images/proyek/kasir.webp",
-    href: "https://chief-pulp-90892905.figma.site",
-  },
-  {
-    title: "RangerPRINT",
-    category: "UI/UX · Platform Bisnis",
-    description: "Desain platform layanan percetakan",
-    image: "/images/proyek/rangerprint.webp",
-    href: "https://barn-kneel-77891323.figma.site",
-  },
-  {
-    title: "Create Pixel Art",
-    category: "UI/UX · Desain Web",
-    description: "Desain web untuk membuat pixel art",
-    image: "/images/proyek/create-pixel-art.webp",
-    href: "https://eject-blend-03291930.figma.site/",
-  },
-  {
-    title: "Progressive Web",
-    category: "Web Dev · HTML/CSS",
-    description: "Proyek desain web responsif",
-    image: "/images/proyek/progressive-web.webp",
-    href: "https://jardelpoliviera.github.io/Project-DesainWeb-Jardel/about.html",
-  },
-];
+// Data proyek dikelola dari /admin (lihat lib/portfolio.ts); ini data bawaannya
+export const PROJECTS = DEFAULT_PROJECTS;
+export type { ProjectItem };
 
 // Palet hijau senada dengan situs, bergantian per kartu
 const PALETTES: { mesh: string[]; accent: string; glow: string }[] = [
@@ -62,7 +20,7 @@ const PALETTES: { mesh: string[]; accent: string; glow: string }[] = [
   { mesh: ["#0a3346", "#061c27", "#041219"], accent: "#8ff0ff", glow: "#2bb8d8" },
 ];
 
-const CARDS: WarpCard[] = PROJECTS.map((p, i) => ({
+const toCards = (projects: ProjectItem[]): WarpCard[] => projects.map((p, i) => ({
   title: p.title,
   value: "",
   category: p.category,
@@ -95,8 +53,9 @@ export function openProject(href: string, push: (url: string) => void) {
   else push(href);
 }
 
-export default function ProjectShowcase() {
+export default function ProjectShowcase({ projects = DEFAULT_PROJECTS }: { projects?: ProjectItem[] }) {
   const router = useRouter();
+  const cards = useMemo(() => toCards(projects), [projects]);
   const theme = useSiteTheme();
   const [font, setFont] = useState<string | undefined>(undefined);
 
@@ -115,7 +74,7 @@ export default function ProjectShowcase() {
         // Di HP panggung dibuat lebih lebar dari layar supaya kartu depan tetap besar & terbaca
         <div className="absolute inset-y-0 left-1/2 w-[190%] -translate-x-1/2 md:w-full">
           <WarpCarousel
-            cards={CARDS}
+            cards={cards}
             background={bg}
             font={font}
             interval={5}

@@ -15,6 +15,8 @@ import { twMerge } from "tailwind-merge";
 import type { Topology, GeometryCollection, GeometryObject } from "topojson-specification";
 import type { GeoPermissibleObjects } from "d3";
 import { TubelightNavbar } from "@/components/ui/tubelight-navbar";
+import { supabase } from "@/lib/supabase";
+import { MESSAGES_TABLE } from "@/lib/portfolio";
 // --- UTILITY UNTUK TAILWIND CLASS MERGE ---
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -429,19 +431,48 @@ FormDots.displayName = "FormDots";
 export default function Kontak() {
   const [showSuccess, setShowSuccess] = useState(false);
   const [showError, setShowError] = useState(false);
+  const [errorText, setErrorText] = useState("Harap isi semua kolom wajib!");
+  const [sending, setSending] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  // Pesan disimpan ke Supabase (tabel contact_messages) dan dibaca di halaman /admin
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     event.stopPropagation();
     const form = event.currentTarget;
-    if (form.checkValidity()) {
-      setShowSuccess(true);
-      setShowError(false);
-    } else {
+    form.classList.add("was-validated");
+    if (!form.checkValidity()) {
+      setErrorText("Harap isi semua kolom wajib!");
       setShowError(true);
       setShowSuccess(false);
+      return;
     }
-    form.classList.add("was-validated");
+    const fd = new FormData(form);
+    const get = (k: string) => String(fd.get(k) ?? "").trim();
+    setShowError(false);
+    setShowSuccess(false);
+    // Kolom jebakan bot: manusia tidak melihatnya, jadi kalau terisi anggap terkirim saja
+    if (get("website")) {
+      setShowSuccess(true);
+      form.reset();
+      form.classList.remove("was-validated");
+      return;
+    }
+    setSending(true);
+    const { error } = await supabase.from(MESSAGES_TABLE).insert({
+      name: get("name"),
+      email: get("email"),
+      subject: get("subject"),
+      message: get("message"),
+    });
+    setSending(false);
+    if (error) {
+      setErrorText("Pesan gagal dikirim. Coba lagi sebentar lagi, atau kirim email langsung ke jardelpoliviera@gmail.com.");
+      setShowError(true);
+      return;
+    }
+    setShowSuccess(true);
+    form.reset();
+    form.classList.remove("was-validated");
   };
 
   return (
@@ -580,16 +611,20 @@ export default function Kontak() {
 
                 {/* Notifikasi Alert */}
                 <div className={`alert alert-success bg-[#1ED760]/20 text-[#1ED760] border border-[#1ED760]/50! py-2 text-sm ${showSuccess ? "" : "d-none"}`}>Pesan berhasil dikirim!</div>
-                <div className={`alert alert-danger bg-red-500/20 text-red-400 border border-red-500/50 py-2 text-sm ${showError ? "" : "d-none"}`}>Harap isi semua kolom wajib!</div>
+                <div className={`alert alert-danger bg-red-500/20 text-red-400 border border-red-500/50 py-2 text-sm ${showError ? "" : "d-none"}`}>{errorText}</div>
 
                 <FormDots />
 
                 <form id="contactForm" noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+                  {/* Jebakan bot (disembunyikan dari pengunjung) */}
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ display: "none" }} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="flex flex-col gap-2">
                       <label className="text-xs font-semibold tracking-widest uppercase text-[var(--text-secondary)]">Nama Lengkap *</label>
                       <input
                         type="text"
+                        name="name"
+                        maxLength={100}
                         placeholder="Jardel Poliviera"
                         required
                         className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[#1ED760]! focus:bg-[var(--bg-glass-hover)] transition-all duration-200"
@@ -598,6 +633,7 @@ export default function Kontak() {
                     <div className="flex flex-col gap-2">
                       <label className="text-xs font-semibold tracking-widest uppercase text-[var(--text-secondary)]">Subjek *</label>
                       <select
+                        name="subject"
                         required
                         className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-secondary)] outline-none focus:border-[#1ED760]! focus:bg-[var(--bg-glass-hover)] transition-all duration-200"
                       >
@@ -621,6 +657,8 @@ export default function Kontak() {
                     <label className="text-xs font-semibold tracking-widest uppercase text-[var(--text-secondary)]">Alamat Email *</label>
                     <input
                       type="email"
+                      name="email"
+                      maxLength={200}
                       placeholder="email@contoh.com"
                       required
                       className="w-full bg-[rgba(0,0,0,0.15)] border border-[var(--border-glass)] rounded-xl px-4 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] outline-none focus:border-[#1ED760]! focus:bg-[var(--bg-glass-hover)] transition-all duration-200"
@@ -630,6 +668,8 @@ export default function Kontak() {
                   <div className="flex flex-col gap-2">
                     <label className="text-xs font-semibold tracking-widest uppercase text-[var(--text-secondary)]">Pesan *</label>
                     <textarea
+                      name="message"
+                      maxLength={5000}
                       placeholder="Tulis pesan Anda di sini"
                       rows={4}
                       required
@@ -644,8 +684,8 @@ export default function Kontak() {
                     </label>
                   </div>
 
-                  <button type="submit" className="w-fit h-11 px-8 rounded-xl font-semibold text-sm bg-[#1ED760] hover:bg-[#1db954] text-black group flex items-center gap-2 transition-all mt-2">
-                    Submit
+                  <button type="submit" disabled={sending} className="w-fit h-11 px-8 rounded-xl font-semibold text-sm bg-[#1ED760] hover:bg-[#1db954] text-black group flex items-center gap-2 transition-all mt-2 disabled:opacity-60">
+                    {sending ? "Mengirim…" : "Submit"}
                     <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </button>
                 </form>

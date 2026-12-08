@@ -1214,6 +1214,8 @@ export function WarpCarousel({
       if (!c.image || imgCache.has(c.image)) return;
       const im = new Image();
       im.decoding = "async";
+      // gambar dari Supabase Storage (beda origin) butuh CORS supaya bisa dipakai sebagai tekstur
+      if (c.image.startsWith("http")) im.crossOrigin = "anonymous";
       im.onload = () => {
         if (disposed) return;
         texW = 0;

@@ -4,9 +4,13 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { TubelightNavbar } from '@/components/ui/tubelight-navbar';
-import ProjectShowcase, { PROJECTS } from '@/components/project-showcase';
+import ProjectShowcase from '@/components/project-showcase';
+import { useProjects } from '@/lib/portfolio';
 
 export default function ProyekPage() {
+  // Proyek dari Supabase (dikelola di /admin); kalau gagal, otomatis pakai data bawaan
+  const projects = useProjects();
+
   return (
     <>
       {/* --- NAVBAR MOBILE --- */}
@@ -55,7 +59,11 @@ export default function ProyekPage() {
             transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
             aria-label="Carousel proyek"
           >
-            <ProjectShowcase />
+            {projects ? (
+              <ProjectShowcase projects={projects} />
+            ) : (
+              <div className="h-[420px] md:h-[clamp(440px,46vw,560px)] rounded-3xl border border-[var(--border-glass)] bg-[var(--bg-glass)] animate-pulse" />
+            )}
             <p className="mt-3 mb-0 text-center text-xs text-[var(--text-secondary)] opacity-70">
               <i className="fas fa-hand-pointer me-1" /> Klik kartu depan untuk membuka · geser atau klik kartu samping untuk berpindah
             </p>
@@ -64,22 +72,37 @@ export default function ProyekPage() {
           {/* DAFTAR PROYEK (bisa diklik langsung) */}
           <h2 className="mt-5 mb-4 text-2xl md:text-3xl font-bold text-[var(--text-primary)]!">Semua Proyek</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {PROJECTS.map((p) => (
+            {!projects &&
+              Array.from({ length: 3 }, (_, i) => (
+                <div key={i} className="aspect-[16/13] rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-glass)] animate-pulse" />
+              ))}
+            {projects?.map((p) => (
               <a
-                key={p.title}
-                href={p.href}
-                target="_blank"
+                key={p.id ?? p.title}
+                href={p.href || undefined}
+                target={p.href ? "_blank" : undefined}
                 rel="noopener noreferrer"
                 className="group block overflow-hidden rounded-2xl border border-[var(--border-glass)] bg-[var(--bg-glass)] no-underline! transition hover:-translate-y-1 hover:border-[#1ED760]/50! hover:shadow-[0_10px_30px_rgba(30,215,96,0.12)]"
               >
-                <div className="aspect-[16/10] overflow-hidden bg-black/30">
-                  <img
-                    src={p.image}
-                    alt={`Tampilan proyek ${p.title}`}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
+                <div className="relative aspect-[16/10] overflow-hidden bg-black/30">
+                  {p.status === 'proses' && (
+                    <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-[#1ED760] backdrop-blur">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#1ED760] animate-pulse" /> Sedang dikerjakan
+                    </span>
+                  )}
+                  {p.image ? (
+                    <img
+                      src={p.image}
+                      alt={`Tampilan proyek ${p.title}`}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-[#1ED760]/50">
+                      <i className="fas fa-image fa-2x" />
+                    </div>
+                  )}
                 </div>
                 <div className="p-4">
                   <p className="m-0 text-[11px] font-semibold uppercase tracking-wider text-[#1ED760]">{p.category}</p>

@@ -6,6 +6,7 @@ import { motion, type Variants } from 'framer-motion';
 import { VerticalMarquee } from '@/components/ui/vertical-marquee'; 
 import { TubelightNavbar } from '@/components/ui/tubelight-navbar';
 import { FaqLiquidAccordion, type FaqItem } from '@/components/ui/faq-liquid-accordion';
+import { useSiteStatus } from '@/lib/portfolio';
 import { Briefcase, GraduationCap, Sparkles, Trophy, Users } from 'lucide-react';
 
 // Isi "Perjalanan Saya" (dari CV)
@@ -84,6 +85,9 @@ const staggerContainer: Variants = {
 };
 
 export default function About() {
+  // Status portofolio yang diatur dari /admin (tidak tampil kalau belum ada)
+  const status = useSiteStatus();
+
   return (
     <>
       {/* --- NAVBAR MOBILE --- */}
@@ -124,6 +128,12 @@ export default function About() {
                   <span className="ab-eyebrow">Desain Web & Video Editing</span>
                   <h1 className="ab-name">Jardel Poliviera</h1>
                   <p className="ab-sub">Mahasiswa Informatika • Universitas Andalas</p>
+                  {status && (
+                    <span className={`ab-status${status.available ? "" : " is-busy"}`} title={status.note || undefined}>
+                      <span className="ab-status-dot" aria-hidden />
+                      {status.label}
+                    </span>
+                  )}
                 </motion.div>
               </div>
 
